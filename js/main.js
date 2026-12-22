@@ -1,5 +1,5 @@
 import { library, save, normalize, parseYouTubeUrl, thumbnail, makeId, STORAGE_KEY, parseSavedLibrary } from './modules/library-store.js?v=7';
-import { configurePlayer, playId, toggle, stop } from './modules/player.js?v=10';
+import { configurePlayer, playId, toggle, stop, startPlayback, preloadPlayer } from './modules/player.js?v=16';
 import { icon } from './modules/icons.js';
 import { initPlayerLayout } from './modules/player-layout.js?v=13';
 import { getGroups, childrenOf, sortedChildren, parentOf, ensureCollections, attachArtist, pruneEmptyCollections } from './modules/collections.js?v=8';
@@ -192,6 +192,7 @@ function render() {
 function selectVideo(id, keepQueue = false) {
   const v = videoById(id);
   if (!v) return;
+  $('playback-help').hidden = true;
   if (!keepQueue) {
     queue = matchingVideos().map(item => item.id);
     if (!queue.includes(id)) queue = library.videos.map(item => item.id);
@@ -221,6 +222,7 @@ function move(direction, automatic = false) {
 }
 function updatePlay(state) {
   playing = state;
+  if (state) $('playback-help').hidden = true;
   $('play').innerHTML = icon(state ? 'pause' : 'play');
   $('play').setAttribute('aria-label', state ? 'Tạm dừng' : 'Phát');
 }
@@ -245,12 +247,23 @@ $('dock-favorite').onclick = () => toggleFavorite(currentId);
 configurePlayer({
   state:updatePlay,
   ended:() => { if (library.autoNext) move(1, true); else updatePlay(false); },
-  blocked:() => { updatePlay(false); toast('Trình duyệt chặn tự phát. Hãy nhấn Play trên khung YouTube.'); },
-  error:() => { updatePlay(false); toast('Không phát được video này. Hãy thử video khác hoặc mở trên YouTube.'); }
+  blocked:() => {
+    if (!currentId) return;
+    updatePlay(false);
+    $('playback-help').hidden = false;
+  },
+  error:() => {
+    $('playback-help').hidden = true;
+    updatePlay(false);
+    toast('Không phát được video này. Hãy thử video khác hoặc mở trên YouTube.');
+  }
 });
 $('prev').onclick = () => move(-1);
 $('next').onclick = () => move(1);
 $('play').onclick = () => { if (!toggle() && currentId) playId(currentId); };
+$('resume-playback').onclick = () => {
+  if (!startPlayback() && currentId) playId(currentId);
+};
 $('toggle-video').onclick = () => {
   if (currentId) window.open('https://www.youtube.com/watch?v=' + encodeURIComponent(currentId), '_blank', 'noopener,noreferrer');
 };
@@ -543,3 +556,5 @@ if (migratedCollections || prunedCollections) persist();
 updateDockFavorite();
 initPlayerLayout(library, persist);
 render();
+// Prepare the API before the first tap when possible.
+setTimeout(preloadPlayer, 800);
