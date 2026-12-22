@@ -8,21 +8,6 @@ let onEnded = () => {};
 let onState = () => {};
 let onError = () => {};
 let onBlocked = () => {};
-let startTimer;
-
-function clearStartTimer() {
-  clearTimeout(startTimer);
-}
-function watchStart() {
-  clearStartTimer();
-  startTimer = setTimeout(() => {
-    if (requestedId && ready && player && ![1, 3].includes(player.getPlayerState())) onBlocked();
-  }, 5000);
-}
-
-export function preloadPlayer() {
-  api().catch(() => {});
-}
 
 function api() {
   if (window.YT?.Player) return Promise.resolve();
@@ -51,7 +36,6 @@ export async function playId(id) {
   requestedId = id;
   if (ready && player) {
     player.loadVideoById(id);
-    watchStart();
     return;
   }
   if (creating) return;
@@ -66,25 +50,21 @@ export async function playId(id) {
     player = new window.YT.Player('youtube-player', {
       videoId: requestedId,
       width: '100%', height: '100%',
-      playerVars: { autoplay: 0, playsinline: 1, origin: location.origin },
+      playerVars: { autoplay: 1, playsinline: 1, origin: location.origin },
       events: {
         onReady: () => {
           ready = true;
           creating = false;
           if (!requestedId) player.stopVideo();
-          else {
-            if (requestedId !== initialId) player.loadVideoById(requestedId);
-            else player.playVideo();
-            watchStart();
-          }
+          else if (requestedId !== initialId) player.loadVideoById(requestedId);
+          else player.playVideo();
         },
         onStateChange: event => {
-          if (event.data === 1 || event.data === 0) clearStartTimer();
           onState(event.data === 1);
           if (event.data === 0) onEnded();
         },
-        onAutoplayBlocked: () => { clearStartTimer(); onBlocked(); },
-        onError: event => { clearStartTimer(); onError(event.data); }
+        onAutoplayBlocked: () => onBlocked(),
+        onError: event => onError(event.data)
       }
     });
   } catch (error) {
@@ -92,21 +72,13 @@ export async function playId(id) {
     onError(error.message);
   }
 }
-// Call directly from a click/tap handler so the browser can recognize the gesture.
-export function startPlayback() {
-  if (!ready || !player) return false;
-  player.playVideo();
-  watchStart();
-  return true;
-}
 export function toggle() {
   if (!ready || !player) return false;
-  if (player.getPlayerState() === 1) { clearStartTimer(); player.pauseVideo(); }
-  else startPlayback();
+  if (player.getPlayerState() === 1) player.pauseVideo();
+  else player.playVideo();
   return true;
 }
 export function stop() {
-  clearStartTimer();
   requestedId = null;
   if (ready && player) player.stopVideo();
 }
