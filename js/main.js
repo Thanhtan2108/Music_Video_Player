@@ -1,7 +1,7 @@
 import { library, save, normalize, parseYouTubeUrl, thumbnail, makeId, STORAGE_KEY, parseSavedLibrary } from './modules/library-store.js?v=7';
 import { configurePlayer, playId, toggle, stop } from './modules/player.js?v=10';
 import { icon } from './modules/icons.js';
-import { initPlayerLayout } from './modules/player-layout.js?v=11';
+import { initPlayerLayout } from './modules/player-layout.js?v=12';
 import { getGroups, childrenOf, sortedChildren, parentOf, ensureCollections, attachArtist, pruneEmptyCollections } from './modules/collections.js?v=8';
 import { readDeviceLibrary, saveDeviceLibrary } from './modules/durable-storage.js?v=9';
 

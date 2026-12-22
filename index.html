@@ -7,7 +7,7 @@
   <title>MusicPlay · Thư viện cá nhân</title>
   <link rel="icon" href="./assets/images/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./css/main.css?v=7">
-  <link rel="stylesheet" href="./css/player-layout.css?v=11">
+  <link rel="stylesheet" href="./css/player-layout.css?v=12">
 </head>
 <body>
   <div class="app-shell">
@@ -39,12 +39,15 @@
     </div>
   </div>
   <section id="dock" class="dock" hidden aria-label="Trình phát">
+    <div class="dock-tools">
+      <button id="dock-move" type="button" aria-label="Di chuy&#7875;n khung ph&#225;t​" title="K&#233;o khung ph&#225;t">•••</button>
+      <button id="dock-size" type="button" aria-label="&#272;&#7893;i k&#237;ch th&#432;&#7899;c khung ph&#225;t" title="&#272;&#7893;i k&#237;ch th&#432;&#7899;c">↗</button>
+    </div>
     <div class="video-stage">
       <div id="video-panel" class="video-panel" hidden><div id="youtube-player"></div></div>
       <div id="video-resize" class="video-resize" role="separator" aria-label="Đổi chiều rộng video" aria-orientation="vertical" tabindex="0"></div>
     </div>
     <div class="dock-row">
-      <button id="dock-size" class="icon-btn dock-size" aria-label="Kéo để đổi kích thước thanh phát" title="Kéo để đổi kích thước">↘</button>
       <button id="toggle-video" class="dock-thumb" aria-label="Mở video trên YouTube" title="Mở trên YouTube"><img id="dock-image" alt=""></button>
       <div class="dock-info"><strong id="dock-title"></strong><span id="dock-artist"></span></div>
       <button id="dock-favorite" class="icon-btn dock-favorite" aria-label="Thêm vào yêu thích" aria-pressed="false"></button>
@@ -79,6 +82,6 @@
     </form>
   </dialog>
   <div id="toast" class="toast" role="status" hidden></div>
-  <script type="module" src="./js/main.js?v=11"></script>
+  <script type="module" src="./js/main.js?v=12"></script>
 </body>
 </html>

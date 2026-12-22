@@ -35,3 +35,12 @@
 @media(max-width:380px) {
   .dock-row .auto-control { flex-basis:auto }
 }
+.dock { align-self:flex-start; margin-left:var(--dock-left,0px) }
+.dock-tools { display:flex; justify-content:space-between; align-items:center; height:25px; padding:0 6px; border-bottom:1px solid var(--line) }
+.dock-tools button { height:24px; min-width:34px; padding:0 8px; color:var(--muted); border-radius:5px; touch-action:none; user-select:none }
+.dock-tools button:hover { background:var(--raised); color:var(--text) }
+#dock-move { cursor:grab }
+#dock-move:active { cursor:grabbing }
+#dock-size { cursor:nesw-resize }
+.video-stage { width:calc(100% - 16px) }
+.video-panel { height:var(--player-height,240px) }
