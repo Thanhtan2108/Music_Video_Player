@@ -3,9 +3,6 @@
 .content { flex:1; min-height:0; overflow:auto; width:100%; padding-bottom:24px }
 .dock { position:relative; inset:auto; flex:none; width:var(--dock-width,100%); max-width:100%; align-self:center; box-shadow:none; border:1px solid var(--line); z-index:2 }
 .dock-row { min-height:var(--dock-height,68px); padding:8px 12px; gap:8px }
-.dock-resize { top:auto; bottom:0; left:0; right:auto; width:22px; height:var(--dock-height,68px); cursor:grab; touch-action:none }
-.dock-resize span { width:4px; height:26px }
-.dock-row { padding-left:26px }
 .dock-size { cursor:nwse-resize; touch-action:none; width:22px; height:32px }
 .dock-size svg { width:15px; height:15px }
 .video-stage { width:min(480px,calc(100% - 24px)); max-width:100%; margin:8px auto; display:block }
@@ -26,7 +23,7 @@
   .hero-copy { max-width:100% }
   .record-art { display:none }
   .hero h1 { font-size:clamp(26px,7vw,38px) }
-  .dock-row { flex-wrap:wrap; gap:5px; padding:6px 6px 6px 24px }
+  .dock-row { flex-wrap:wrap; gap:5px; padding:6px }
   .dock-info { flex:1 1 100px }
   .dock-thumb { width:36px; height:34px }
   .dock-row .icon-btn { width:28px; height:32px }
@@ -37,5 +34,4 @@
 }
 @media(max-width:380px) {
   .dock-row .auto-control { flex-basis:auto }
-  .dock-size { display:none }
 }
