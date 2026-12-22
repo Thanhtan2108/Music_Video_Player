@@ -1,142 +1,81 @@
-<!DOCTYPE html>
-<html lang="vi">
-
+<!doctype html>
+<html lang="vi" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Trang nghe nhạc video trực tuyến — phát liên tục từ YouTube" />
-  <title>MusicPlay — Nghe Nhạc Video</title>
-  <link rel="icon" type="image/svg+xml" href="./assets/images/logo.svg" />
-  <link rel="stylesheet" href="./css/main.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15131d">
+  <title>MusicPlay · Thư viện cá nhân</title>
+  <link rel="icon" href="./assets/images/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/main.css?v=6">
 </head>
-
 <body>
-
-  <!-- =============================================
-   * HEADER — sticky, chứa logo + search + controls
-   * ============================================= -->
-  <header class="site-header" id="site-header">
-
-    <!-- Logo -->
-    <div class="header__logo">
-      <span class="header__logo-icon">♪</span>
-      <span class="header__logo-text">MusicPlay</span>
-    </div>
-
-    <!-- Search -->
-    <div class="header__search-wrapper">
-      <form class="search-bar" id="search-form" role="search">
-        <input
-          class="search-bar__input"
-          id="search-input"
-          type="search"
-          placeholder="Tìm bài hát, ca sĩ..."
-          autocomplete="off"
-          aria-label="Tìm kiếm bài hát"
-        />
-        <button class="search-bar__btn" id="search-btn" type="submit" aria-label="Tìm kiếm">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
-        </button>
-      </form>
-    </div>
-
-    <!-- Player Controls -->
-    <nav class="player-controls" id="player-controls" aria-label="Điều khiển phát nhạc">
-      <button class="control-btn" id="btn-go-to-start" type="button" title="Về đầu danh sách" aria-label="Về đầu danh sách">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <polygon points="19 20 9 12 19 4 19 20" />
-          <line x1="5" y1="19" x2="5" y2="5" />
-        </svg>
-      </button>
-
-      <button class="control-btn" id="btn-previous" type="button" title="Video trước" aria-label="Phát video trước">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <polygon points="19 20 9 12 19 4 19 20" />
-          <line x1="5" y1="19" x2="5" y2="5" />
-        </svg>
-      </button>
-
-      <button class="control-btn control-btn--primary" id="btn-pause-play" type="button"
-        title="Tạm dừng / Phát" aria-label="Tạm dừng hoặc phát video" data-state="playing">
-        <svg class="icon icon--pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <rect x="6" y="4" width="4" height="16" />
-          <rect x="14" y="4" width="4" height="16" />
-        </svg>
-        <svg class="icon icon--play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <polygon points="5 3 19 12 5 21 5 3" />
-        </svg>
-      </button>
-
-      <button class="control-btn" id="btn-next" type="button" title="Video tiếp theo" aria-label="Phát video tiếp theo">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <polygon points="5 4 15 12 5 20 5 4" />
-          <line x1="19" y1="5" x2="19" y2="19" />
-        </svg>
-      </button>
-    </nav>
-
-  </header>
-
-
-  <!-- =============================================
-   * PLAYER BAR — vùng phát video cố định, luôn hiển thị
-   * Ẩn mặc định, hiện khi có video được chọn
-   * ============================================= -->
-  <div class="player-bar" id="player-bar" hidden>
-    <div class="player-bar__inner">
-
-      <!-- YouTube API tự tạo iframe bên trong div này -->
-      <div class="player-bar__video-wrapper">
-        <div id="main-youtube-player"></div>
+  <div class="app-shell">
+    <div id="scrim" class="scrim" hidden></div>
+    <aside id="sidebar" class="sidebar" aria-label="Điều hướng">
+      <div id="sidebar-resize" class="sidebar-resize" role="separator" aria-label="Đổi chiều rộng menu" aria-orientation="vertical" tabindex="0"></div>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">♫</span><span>MusicPlay<small>PERSONAL LIBRARY</small></span><button id="close-menu" class="icon-btn mobile-only" aria-label="Đóng menu"></button></div>
+      <div class="sidebar-scroll">
+        <div class="nav-label">KHÔNG GIAN</div>
+        <nav id="main-nav" class="nav-list" aria-label="Thư viện"></nav>
+        <div class="side-heading"><span class="nav-label">BỘ SƯU TẬP</span><button id="new-category" class="icon-btn" aria-label="Tạo nhóm lớn" title="Tạo nhóm lớn"></button></div>
+        <nav id="category-nav" class="nav-list" aria-label="Bộ sưu tập"></nav>
       </div>
-
-      <!-- Thông tin bài đang phát -->
-      <div class="player-bar__info">
-        <p class="player-bar__title"  id="player-bar-title">—</p>
-        <p class="player-bar__artist" id="player-bar-artist">—</p>
-      </div>
-
+      <div class="sidebar-bottom"><span class="avatar">M</span><span><strong>Thư viện của tôi</strong><small>Lưu trên thiết bị này</small></span></div>
+      <div class="backup-actions"><button id="export-library" class="subtle-btn">Sao lưu</button><button id="import-library" class="subtle-btn">Nhập sao lưu</button><input id="backup-file" type="file" accept=".json,application/json" hidden></div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <button id="open-menu" class="icon-btn mobile-only" aria-label="Mở menu"></button>
+        <form id="search-form" class="search" role="search"><span id="search-icon"></span><input id="search" type="search" placeholder="Tìm video, ca sĩ, playlist..." aria-label="Tìm video, ca sĩ, playlist" autocomplete="off"><kbd>/</kbd></form>
+        <div class="top-actions">
+          <label class="theme-control" title="Giao diện"><span id="theme-icon"></span><select id="theme" aria-label="Giao diện"><option value="system">Theo máy</option><option value="dark">Tối</option><option value="light">Sáng</option></select></label>
+          <button id="add-video" class="primary-btn"><span id="add-icon"></span><span>Thêm video</span></button>
+        </div>
+      </header>
+      <main id="content" class="content"></main>
     </div>
   </div>
-
-
-  <!-- =============================================
-   * MAIN — danh sách playlist và video
-   * ============================================= -->
-  <main class="site-main" id="site-main">
-
-    <!-- Kết quả tìm kiếm — ẩn mặc định -->
-    <section class="search-results" id="search-results" aria-live="polite" aria-label="Kết quả tìm kiếm" hidden>
-      <div class="search-results__header">
-        <h2 class="search-results__title">
-          Kết quả tìm kiếm: <span id="search-results-keyword"></span>
-        </h2>
-        <button class="search-results__close-btn" id="btn-close-search" type="button" aria-label="Đóng kết quả tìm kiếm">
-          Đóng ✕
-        </button>
+  <section id="dock" class="dock" hidden aria-label="Trình phát">
+    <div id="dock-resize" class="dock-resize" role="separator" aria-label="Đổi chiều cao video" aria-orientation="horizontal" tabindex="0"><span></span></div>
+    <div class="video-stage">
+      <div id="video-panel" class="video-panel" hidden><div id="youtube-player"></div></div>
+      <div id="video-resize" class="video-resize" role="separator" aria-label="Đổi chiều rộng video" aria-orientation="vertical" tabindex="0"></div>
+    </div>
+    <div class="dock-row">
+      <button id="toggle-video" class="dock-thumb" aria-label="Hiện hoặc ẩn video"><img id="dock-image" alt=""></button>
+      <div class="dock-info"><strong id="dock-title"></strong><span id="dock-artist"></span></div>
+      <button id="dock-favorite" class="icon-btn dock-favorite" aria-label="Thêm vào yêu thích" aria-pressed="false"></button>
+      <div class="transport">
+        <button id="prev" class="icon-btn" aria-label="Bài trước"></button>
+        <button id="play" class="round-play" aria-label="Phát"></button>
+        <button id="next" class="icon-btn" aria-label="Bài tiếp theo"></button>
       </div>
-      <div class="video-grid" id="search-results-grid"></div>
-    </section>
-
-    <!-- Danh sách playlist — JS render vào đây -->
-    <div class="playlist-list" id="playlist-list"></div>
-
-  </main>
-
-
-  <!-- =============================================
-   * FOOTER
-   * ============================================= -->
-  <footer class="site-footer" id="site-footer">
-    <p class="site-footer__text">
-      © <span id="footer-year"></span> MusicPlay — Nội dung từ YouTube
-    </p>
-  </footer>
-
-  <script type="module" src="./js/main.js"></script>
-
+      <label class="auto-control"><input id="auto-next" type="checkbox"><span>Tự chuyển</span></label>
+      <button id="stop" class="icon-btn" aria-label="Đóng trình phát"></button>
+    </div>
+  </section>
+  <dialog id="video-dialog" class="modal">
+    <form id="video-form">
+      <div class="modal-heading"><div><div class="eyebrow">THƯ VIỆN</div><h2>Thêm video</h2></div><button type="button" class="icon-btn" data-close="video-dialog" aria-label="Đóng"></button></div>
+      <label>Link YouTube<input id="video-url" type="url" placeholder="https://www.youtube.com/watch?v=..." required></label>
+      <button id="fetch-info" type="button" class="subtle-btn">Lấy thông tin video</button>
+      <p id="url-status" class="field-status" role="status"></p>
+      <label>Tên video<input id="video-title" required maxlength="160" placeholder="Tên bài hát"></label>
+      <label>Ca sĩ / nghệ sĩ<input id="video-artist" maxlength="100" placeholder="Tên nghệ sĩ"></label>
+      <fieldset><legend>Lưu vào các mục</legend><div id="category-options" class="options"></div></fieldset>
+      <button id="inline-category" type="button" class="text-btn">+ Tạo mục mới</button>
+      <div class="modal-actions"><button id="remove-video" type="button" class="text-btn" hidden>Xóa video</button><button type="button" class="subtle-btn" data-close="video-dialog">Hủy</button><button type="submit" class="primary-btn">Lưu video</button></div>
+    </form>
+  </dialog>
+  <dialog id="category-dialog" class="modal">
+    <form id="category-form">
+      <div class="modal-heading"><div><div class="eyebrow">BỘ SƯU TẬP</div><h2 id="category-dialog-title">Tạo nhóm lớn</h2></div><button type="button" class="icon-btn" data-close="category-dialog" aria-label="Đóng"></button></div>
+      <label>Tên mục<input id="category-name" required maxlength="60" placeholder="Ví dụ: Nhạc buổi sáng"></label>
+      <label id="parent-field" hidden>Nhóm chứa mục<select id="category-parent"></select></label>
+      <div class="modal-actions"><button type="button" class="subtle-btn" data-close="category-dialog">Hủy</button><button type="submit" class="primary-btn">Tạo mục</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script type="module" src="./js/main.js?v=6"></script>
 </body>
 </html>
