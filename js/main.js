@@ -27,7 +27,6 @@ let fetchVersion = 0;
 let toastTimer;
 let storageFailed = false;
 let saveAttempt = 0;
-const media = matchMedia('(prefers-color-scheme: light)');
 
 function toast(message) {
   if (storageFailed) message = 'Không lưu được. Hãy sao lưu thư viện trước khi đóng trang.';
@@ -57,14 +56,9 @@ $('check-storage').onclick = async () => {
   } catch { toast('Không kiểm tra được lưu trữ. Hãy sao lưu.'); }
 };
 function applyTheme() {
-  const theme = library.theme || 'system';
-  document.documentElement.dataset.theme = theme === 'system' ? (media.matches ? 'light' : 'dark') : theme;
-  $('theme').value = theme;
+  if (window.MusicPlayTheme) library.theme = window.MusicPlayTheme.get();
 }
-if (media.addEventListener) media.addEventListener('change', applyTheme);
-else media.addListener(applyTheme);
-$('theme').addEventListener('change', event => {
-  library.theme = event.target.value;
+document.addEventListener('musicplaythemechange', () => {
   applyTheme();
   persist();
 });
