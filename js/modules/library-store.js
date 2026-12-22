@@ -1,6 +1,6 @@
 import { PLAYLISTS } from '../data/videos.js';
 
-const KEY = 'musicplay.library.v1';
+export const STORAGE_KEY = 'musicplay.library.v1';
 const initial = () => ({
   version: 1,
   theme: 'system',
@@ -16,10 +16,18 @@ const initial = () => ({
   })))
 });
 
+export function parseSavedLibrary(raw) {
+  if (!raw) return null;
+  try {
+    const saved = JSON.parse(raw);
+    return saved && saved.version === 1 && Array.isArray(saved.videos) &&
+      Array.isArray(saved.categories) ? saved : null;
+  } catch { return null; }
+}
 function load() {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY));
-    if (saved && saved.version === 1 && Array.isArray(saved.videos) && Array.isArray(saved.categories)) return saved;
+    const saved = parseSavedLibrary(localStorage.getItem(STORAGE_KEY));
+    if (saved) return saved;
   } catch (error) {
     console.warn('Không đọc được thư viện đã lưu.', error);
   }
@@ -29,7 +37,7 @@ function load() {
 export const library = load();
 export function save() {
   try {
-    localStorage.setItem(KEY, JSON.stringify(library));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(library));
     return true;
   } catch (error) {
     console.warn('Không lưu được thư viện.', error);

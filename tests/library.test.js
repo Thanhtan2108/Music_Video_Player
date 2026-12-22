@@ -6,7 +6,7 @@ globalThis.localStorage = {
   getItem: key => storage.get(key) ?? null,
   setItem: (key, value) => storage.set(key, value)
 };
-const { parseYouTubeUrl, normalize, library, save } = await import('../js/modules/library-store.js');
+const { parseYouTubeUrl, normalize, library, save, parseSavedLibrary, STORAGE_KEY } = await import('../js/modules/library-store.js');
 
 test('nhận dạng các dạng link video YouTube', () => {
   const id = 'WJcQUXC0cMU';
@@ -30,4 +30,22 @@ test('khởi tạo và lưu thư viện', () => {
   assert.equal(new Set(library.videos.map(v => v.id)).size, library.videos.length);
   assert.equal(save(), true);
   assert.equal(JSON.parse(storage.get('musicplay.library.v1')).videos.length, 23);
+});
+
+test('đọc lại dữ liệu đã lưu và bỏ qua dữ liệu không hợp lệ', () => {
+  save();
+  assert.deepEqual(parseSavedLibrary(storage.get(STORAGE_KEY)), library);
+  assert.equal(parseSavedLibrary('{'), null);
+  assert.equal(parseSavedLibrary('{"version":2}'), null);
+  assert.equal(parseSavedLibrary(null), null);
+});
+
+test('báo thất bại khi trình duyệt không cho lưu', () => {
+  const original = globalThis.localStorage;
+  try {
+    globalThis.localStorage = { setItem() { throw new Error('Storage unavailable'); } };
+    assert.equal(save(), false);
+  } finally {
+    globalThis.localStorage = original;
+  }
 });

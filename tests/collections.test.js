@@ -1,7 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 globalThis.localStorage = { getItem: () => null, setItem: () => {} };
-const { getGroups, childrenOf, sortedChildren, ensureCollections, attachArtist } = await import('../js/modules/collections.js');
+const { getGroups, childrenOf, sortedChildren, ensureCollections, attachArtist, pruneEmptyCollections } = await import('../js/modules/collections.js');
+
+test('xóa mục ca sĩ, thể loại và playlist khi không còn video', () => {
+  const library = { categories:[
+    { id:'a', type:'artist' }, { id:'g', type:'genre' },
+    { id:'p', type:'playlist' }, { id:'q', type:'playlist' },
+    { id:'c', type:'custom' }
+  ], videos:[{ categoryIds:['a','g','p'] }, { categoryIds:['a'] }] };
+  assert.equal(pruneEmptyCollections(library), true);
+  assert.deepEqual(library.categories.map(c => c.id), ['a','g','p','c']);
+  library.videos.shift();
+  assert.equal(pruneEmptyCollections(library), true);
+  assert.deepEqual(library.categories.map(c => c.id), ['a','c']);
+  assert.equal(pruneEmptyCollections(library), false);
+});
 
 test('chuyển ca sĩ và mục cũ vào đúng nhóm', () => {
   const library = {

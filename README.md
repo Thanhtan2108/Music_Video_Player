@@ -29,7 +29,7 @@ Mở [MusicPlay](http://127.0.0.1:8765/). Dùng cùng địa chỉ và cổng đ
 
 ## Lưu trữ và phát
 
-Thư viện lưu bằng localStorage trong trình duyệt hiện tại. Dữ liệu không đồng bộ giữa thiết bị và có thể mất khi xóa dữ liệu trình duyệt. Hãy dùng chức năng sao lưu nếu cần chuyển máy.
+Thư viện lưu bằng localStorage trong trình duyệt hiện tại. Dùng cùng trình duyệt, giao thức, địa chỉ và cổng để mở lại thư viện. Các tab cùng địa chỉ nhận thay đổi đã lưu từ nhau. Dữ liệu không tự ghi vào repo hoặc đồng bộ giữa thiết bị và có thể mất khi xóa dữ liệu trình duyệt. Hãy dùng chức năng sao lưu nếu cần chuyển máy.
 
 Trình phát dùng YouTube IFrame API và cần kết nối Internet. Một số video có thể không cho phép nhúng hoặc bị giới hạn theo khu vực. Thông tin tự động lấy từ YouTube oEmbed khi khả dụng. Video được phát từ YouTube, không tải về máy.
 

@@ -30,6 +30,10 @@
 .option-children > span { color:var(--faint); font-size:12px }
 .dock-favorite.on { color:#ef83ab }
 .dock-favorite.on svg { fill:currentColor }
+.storage-warning {
+  margin:0; padding:10px 20px; color:var(--text);
+  background:var(--accent-soft); font-size:14px; line-height:1.5;
+}
 @media(max-width:460px) {
   .dock-favorite { width:27px; height:32px }
   .dock-favorite svg { width:17px; height:17px }

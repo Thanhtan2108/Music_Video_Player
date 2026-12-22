@@ -1,8 +1,8 @@
-import { library, save, normalize, parseYouTubeUrl, thumbnail, makeId } from './modules/library-store.js';
+import { library, save, normalize, parseYouTubeUrl, thumbnail, makeId, STORAGE_KEY, parseSavedLibrary } from './modules/library-store.js?v=7';
 import { configurePlayer, playId, toggle, stop } from './modules/player.js';
 import { icon } from './modules/icons.js';
 import { initResizableLayout } from './modules/resize-layout.js';
-import { getGroups, childrenOf, sortedChildren, parentOf, ensureCollections, attachArtist } from './modules/collections.js?v=6';
+import { getGroups, childrenOf, sortedChildren, parentOf, ensureCollections, attachArtist, pruneEmptyCollections } from './modules/collections.js?v=8';
 
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
@@ -18,16 +18,20 @@ const expandedGroups = new Set();
 const groupQueries = new Map();
 let fetchVersion = 0;
 let toastTimer;
+let storageFailed = false;
 const media = matchMedia('(prefers-color-scheme: light)');
 
 function toast(message) {
+  if (storageFailed) message = 'Không lưu được. Hãy sao lưu thư viện trước khi đóng trang.';
   $('toast').textContent = message;
   $('toast').hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { $('toast').hidden = true; }, 3000);
 }
 function persist() {
-  if (!save()) toast('Không thể lưu trên trình duyệt. Hãy kiểm tra dung lượng lưu trữ.');
+  storageFailed = !save();
+  $('storage-warning').hidden = !storageFailed;
+  if (storageFailed) toast('Không lưu được thư viện.');
 }
 function applyTheme() {
   const theme = library.theme || 'system';
@@ -143,6 +147,7 @@ function categoryTiles(items) {
     '<div class="empty">Chưa có mục nào. Hãy tạo mục mới hoặc thêm video.</div>';
 }
 function render() {
+  if (view.startsWith('cat:') && !categoryById(view.slice(4))) view = 'all';
   renderNav();
   const content = $('content');
   if (query) {
@@ -303,6 +308,7 @@ $('video-form').onsubmit = e => {
   if (existing) Object.assign(existing, values, { id });
   else library.videos.unshift({ id, ...values, favorite:false, plays:0, addedAt:Date.now() });
   attachArtist(library, existing || videoById(id));
+  pruneEmptyCollections(library);
   persist();
   $('video-dialog').close();
   render();
@@ -313,6 +319,7 @@ $('remove-video').onclick = () => {
   const index = library.videos.findIndex(v => v.id === editingId);
   if (index < 0) return;
   library.videos.splice(index, 1);
+  pruneEmptyCollections(library);
   queue = queue.filter(id => id !== editingId);
   if (currentId === editingId) {
     stop();
@@ -423,6 +430,7 @@ $('backup-file').onchange = async e => {
       added++;
     }
     ensureCollections(library);
+    pruneEmptyCollections(library);
     persist();
     render();
     toast('Đã nhập sao lưu, thêm ' + added + ' video mới.');
@@ -459,6 +467,35 @@ $('search').addEventListener('input', e => {
   render();
 });
 $('search-form').onsubmit = e => { e.preventDefault(); query = $('search').value.trim(); render(); };
+window.addEventListener('storage', event => {
+  if (event.key !== STORAGE_KEY || storageFailed) return;
+  const saved = parseSavedLibrary(event.newValue);
+  if (!saved) return;
+  const layout = library.layout;
+  for (const key of Object.keys(library)) delete library[key];
+  Object.assign(library, saved);
+  if (layout) {
+    for (const key of Object.keys(layout)) delete layout[key];
+    Object.assign(layout, saved.layout || {});
+    library.layout = layout;
+  }
+  ensureCollections(library);
+  pruneEmptyCollections(library);
+  queue = queue.filter(id => videoById(id));
+  if (currentId && !videoById(currentId)) {
+    stop();
+    currentId = null;
+    $('dock').hidden = true;
+    updatePlay(false);
+  } else if (currentId) {
+    $('dock-title').textContent = videoById(currentId).title;
+    $('dock-artist').textContent = videoById(currentId).artist || 'YouTube';
+  }
+  $('auto-next').checked = library.autoNext !== false;
+  applyTheme();
+  updateDockFavorite();
+  render();
+});
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeMenu();
   if (currentId && !document.querySelector('dialog[open]') &&
@@ -479,7 +516,9 @@ for (const [id, name] of Object.entries({
 document.querySelectorAll('.icon-btn[data-close]').forEach(el => { el.innerHTML = icon('close'); });
 updatePlay(false);
 applyTheme();
-if (ensureCollections(library)) save();
+const migratedCollections = ensureCollections(library);
+const prunedCollections = pruneEmptyCollections(library);
+if (migratedCollections || prunedCollections) persist();
 updateDockFavorite();
-initResizableLayout(library, save);
+initResizableLayout(library, persist);
 render();

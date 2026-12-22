@@ -1,4 +1,4 @@
-import { normalize, makeId } from './library-store.js';
+import { normalize, makeId } from './library-store.js?v=7';
 
 export const BUILTIN_GROUPS = [
   { id:'artist', name:'Ca sĩ', type:'artist' },
@@ -50,4 +50,14 @@ export function attachArtist(library, video) {
     changed = true;
   }
   return changed;
+}
+
+export function pruneEmptyCollections(library) {
+  const used = new Set(library.videos.flatMap(video => Array.isArray(video.categoryIds) ? video.categoryIds : []));
+  const removed = library.categories.filter(category =>
+    ['artist', 'genre', 'playlist'].includes(category.type) && !used.has(category.id));
+  if (!removed.length) return false;
+  const removedIds = new Set(removed.map(category => category.id));
+  library.categories = library.categories.filter(category => !removedIds.has(category.id));
+  return true;
 }
