@@ -35,12 +35,11 @@
 @media(max-width:380px) {
   .dock-row .auto-control { flex-basis:auto }
 }
-.dock { align-self:flex-start; margin-left:var(--dock-left,0px) }
-.dock-tools { display:flex; justify-content:space-between; align-items:center; height:25px; padding:0 6px; border-bottom:1px solid var(--line) }
-.dock-tools button { height:24px; min-width:34px; padding:0 8px; color:var(--muted); border-radius:5px; touch-action:none; user-select:none }
-.dock-tools button:hover { background:var(--raised); color:var(--text) }
-#dock-move { cursor:grab }
-#dock-move:active { cursor:grabbing }
-#dock-size { cursor:nesw-resize }
-.video-stage { width:calc(100% - 16px) }
+.dock { width:100%; align-self:stretch; margin:0; border-top:0 }
+.dock-edge { height:10px; cursor:ns-resize; touch-action:none; position:relative; outline-offset:-2px }
+.dock-edge::after { content:''; position:absolute; top:4px; left:0; right:0; height:2px; background:var(--line) }
+.dock-edge:hover::after,.dock-edge:focus-visible::after,body.resizing .dock-edge::after { background:var(--accent) }
+body.resizing,body.resizing * { user-select:none }
+body:has(.dock-edge:active) { cursor:ns-resize }
+.video-stage { width:min(calc(100% - 16px),calc(var(--player-height,240px) * 16 / 9)); margin:0 auto 8px }
 .video-panel { height:var(--player-height,240px) }
