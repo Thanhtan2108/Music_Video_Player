@@ -7,7 +7,7 @@
   <title>MusicPlay · Thư viện cá nhân</title>
   <link rel="icon" href="./assets/images/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./css/main.css?v=7">
-  <link rel="stylesheet" href="./css/player-layout.css?v=13">
+  <link rel="stylesheet" href="./css/player-layout.css?v=14">
 </head>
 <body>
   <div class="app-shell">
@@ -30,7 +30,7 @@
         <button id="open-menu" class="icon-btn mobile-only" aria-label="Mở menu"></button>
         <form id="search-form" class="search" role="search"><span id="search-icon"></span><input id="search" type="search" placeholder="Tìm video, ca sĩ, playlist..." aria-label="Tìm video, ca sĩ, playlist" autocomplete="off"><kbd>/</kbd></form>
         <div class="top-actions">
-          <button id="theme" class="theme-control subtle-btn" type="button" aria-label="Đổi giao diện"><span id="theme-icon"></span><span id="theme-label">Theo máy</span></button>
+          <label class="theme-control subtle-btn"><span id="theme-icon"></span><select id="theme" aria-label="Đổi giao diện"><option value="system">Theo máy</option><option value="light">Sáng</option><option value="dark">Tối</option></select></label>
           <button id="add-video" class="primary-btn"><span id="add-icon"></span><span>Thêm video</span></button>
         </div>
       </header>
@@ -79,6 +79,6 @@
     </form>
   </dialog>
   <div id="toast" class="toast" role="status" hidden></div>
-  <script type="module" src="./js/main.js?v=13"></script>
+  <script type="module" src="./js/main.js?v=14"></script>
 </body>
 </html>

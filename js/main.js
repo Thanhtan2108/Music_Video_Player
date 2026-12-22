@@ -59,13 +59,12 @@ $('check-storage').onclick = async () => {
 function applyTheme() {
   const theme = library.theme || 'system';
   document.documentElement.dataset.theme = theme === 'system' ? (media.matches ? 'light' : 'dark') : theme;
-  $('theme-label').textContent = ({ system:'Theo máy', dark:'Tối', light:'Sáng' })[theme] || 'Theo máy';
-  $('theme').setAttribute('aria-label', 'Giao diện hiện tại: ' + $('theme-label').textContent + '. Nhấn để đổi.');
+  $('theme').value = theme;
 }
 if (media.addEventListener) media.addEventListener('change', applyTheme);
 else media.addListener(applyTheme);
-$('theme').addEventListener('click', () => {
-  library.theme = ({ system:'light', light:'dark', dark:'system' })[library.theme || 'system'] || 'system';
+$('theme').addEventListener('change', event => {
+  library.theme = event.target.value;
   applyTheme();
   persist();
 });

@@ -22,7 +22,7 @@ Mở [MusicPlay](http://127.0.0.1:8765/). Dùng cùng địa chỉ và cổng đ
 - Chọn ảnh video để phát, dùng thanh phát để chuyển bài, tạm dừng hoặc bật/tắt tự chuyển.
 - Dùng biểu tượng trái tim để đánh dấu yêu thích. Mục **Nghe nhiều** xếp theo lượt chọn phát trên trình duyệt.
 - Nút ba chấm trên thẻ mở phần chỉnh sửa và xóa video.
-- Nhấn nút giao diện để chuyển lần lượt theo máy, sáng và tối. Trên điện thoại, mở menu để duyệt các mục.
+- Chọn Theo máy, Sáng hoặc Tối ở thanh trên. Trên điện thoại, mở menu để duyệt các mục.
 - Kéo cạnh phải của menu để đổi chiều rộng. Khung phát nằm ở cuối vùng nội dung. Kéo viền trên của khung lên hoặc xuống để đổi chiều cao. Có thể dùng phím mũi tên khi viền được chọn.
 - YouTube yêu cầu trình phát nhúng hiển thị khi phát bằng API. Có thể mở video trực tiếp trên YouTube bằng ảnh thu nhỏ trên thanh phát. Quảng cáo trong trình phát do YouTube quản lý.
 - **Tất cả video** là trang mặc định, hiển thị toàn bộ video đã lưu.

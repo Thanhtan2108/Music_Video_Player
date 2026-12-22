@@ -43,3 +43,12 @@ body.resizing,body.resizing * { user-select:none }
 body:has(.dock-edge:active) { cursor:ns-resize }
 .video-stage { width:min(calc(100% - 16px),calc(var(--player-height,240px) * 16 / 9)); margin:0 auto 8px }
 .video-panel { height:var(--player-height,240px) }
+.theme-control { padding:4px 8px; cursor:pointer }
+.theme-control select { border:0; border-radius:6px; background:var(--raised); color:var(--text); padding:6px 4px; max-width:none; cursor:pointer }
+@media(max-width:760px) {
+  .theme-control { padding:3px 5px; min-height:40px }
+  .theme-control select { font-size:16px; max-width:none; min-height:34px }
+}
+@media(max-width:460px) {
+  .theme-control #theme-icon { display:none }
+}
