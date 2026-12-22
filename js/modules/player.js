@@ -7,6 +7,7 @@ let apiPromise = null;
 let onEnded = () => {};
 let onState = () => {};
 let onError = () => {};
+let onBlocked = () => {};
 
 function api() {
   if (window.YT?.Player) return Promise.resolve();
@@ -29,6 +30,7 @@ export function configurePlayer(callbacks) {
   onEnded = callbacks.ended;
   onState = callbacks.state;
   onError = callbacks.error;
+  onBlocked = callbacks.blocked || (() => {});
 }
 export async function playId(id) {
   requestedId = id;
@@ -44,6 +46,7 @@ export async function playId(id) {
       creating = false;
       return;
     }
+    const initialId = requestedId;
     player = new window.YT.Player('youtube-player', {
       videoId: requestedId,
       width: '100%', height: '100%',
@@ -52,12 +55,15 @@ export async function playId(id) {
         onReady: () => {
           ready = true;
           creating = false;
-          if (requestedId) player.loadVideoById(requestedId);
+          if (!requestedId) player.stopVideo();
+          else if (requestedId !== initialId) player.loadVideoById(requestedId);
+          else player.playVideo();
         },
         onStateChange: event => {
           onState(event.data === 1);
           if (event.data === 0) onEnded();
         },
+        onAutoplayBlocked: () => onBlocked(),
         onError: event => onError(event.data)
       }
     });
@@ -67,9 +73,10 @@ export async function playId(id) {
   }
 }
 export function toggle() {
-  if (!ready || !player) return;
+  if (!ready || !player) return false;
   if (player.getPlayerState() === 1) player.pauseVideo();
   else player.playVideo();
+  return true;
 }
 export function stop() {
   requestedId = null;

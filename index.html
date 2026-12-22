@@ -7,6 +7,7 @@
   <title>MusicPlay · Thư viện cá nhân</title>
   <link rel="icon" href="./assets/images/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./css/main.css?v=7">
+  <link rel="stylesheet" href="./css/player-layout.css?v=10">
 </head>
 <body>
   <div class="app-shell">
@@ -20,7 +21,8 @@
         <div class="side-heading"><span class="nav-label">BỘ SƯU TẬP</span><button id="new-category" class="icon-btn" aria-label="Tạo nhóm lớn" title="Tạo nhóm lớn"></button></div>
         <nav id="category-nav" class="nav-list" aria-label="Bộ sưu tập"></nav>
       </div>
-      <div class="sidebar-bottom"><span class="avatar">M</span><span><strong>Thư viện của tôi</strong><small>Lưu trên thiết bị này</small></span></div>
+      <div class="sidebar-bottom"><span class="avatar">M</span><span><strong>Thư viện của tôi</strong><small id="device-status" role="status">Lưu trên trình duyệt này</small></span></div>
+      <button id="check-storage" class="subtle-btn" type="button">Kiểm tra lưu trữ</button>
       <div class="backup-actions"><button id="export-library" class="subtle-btn">Sao lưu</button><button id="import-library" class="subtle-btn">Nhập sao lưu</button><input id="backup-file" type="file" accept=".json,application/json" hidden></div>
     </aside>
     <div class="workspace">
@@ -28,7 +30,7 @@
         <button id="open-menu" class="icon-btn mobile-only" aria-label="Mở menu"></button>
         <form id="search-form" class="search" role="search"><span id="search-icon"></span><input id="search" type="search" placeholder="Tìm video, ca sĩ, playlist..." aria-label="Tìm video, ca sĩ, playlist" autocomplete="off"><kbd>/</kbd></form>
         <div class="top-actions">
-          <label class="theme-control" title="Giao diện"><span id="theme-icon"></span><select id="theme" aria-label="Giao diện"><option value="system">Theo máy</option><option value="dark">Tối</option><option value="light">Sáng</option></select></label>
+          <button id="theme" class="theme-control subtle-btn" type="button" aria-label="Đổi giao diện"><span id="theme-icon"></span><span id="theme-label">Theo máy</span></button>
           <button id="add-video" class="primary-btn"><span id="add-icon"></span><span>Thêm video</span></button>
         </div>
       </header>
@@ -37,13 +39,14 @@
     </div>
   </div>
   <section id="dock" class="dock" hidden aria-label="Trình phát">
-    <div id="dock-resize" class="dock-resize" role="separator" aria-label="Đổi chiều cao video" aria-orientation="horizontal" tabindex="0"><span></span></div>
+    <div id="dock-resize" class="dock-resize" role="button" aria-label="Di chuyển thanh phát lên trên hoặc xuống dưới" tabindex="0"><span></span></div>
     <div class="video-stage">
       <div id="video-panel" class="video-panel" hidden><div id="youtube-player"></div></div>
       <div id="video-resize" class="video-resize" role="separator" aria-label="Đổi chiều rộng video" aria-orientation="vertical" tabindex="0"></div>
     </div>
     <div class="dock-row">
-      <button id="toggle-video" class="dock-thumb" aria-label="Hiện hoặc ẩn video"><img id="dock-image" alt=""></button>
+      <button id="dock-size" class="icon-btn dock-size" aria-label="Kéo để đổi kích thước thanh phát" title="Kéo để đổi kích thước">↘</button>
+      <button id="toggle-video" class="dock-thumb" aria-label="Mở video trên YouTube" title="Mở trên YouTube"><img id="dock-image" alt=""></button>
       <div class="dock-info"><strong id="dock-title"></strong><span id="dock-artist"></span></div>
       <button id="dock-favorite" class="icon-btn dock-favorite" aria-label="Thêm vào yêu thích" aria-pressed="false"></button>
       <div class="transport">
@@ -77,6 +80,6 @@
     </form>
   </dialog>
   <div id="toast" class="toast" role="status" hidden></div>
-  <script type="module" src="./js/main.js?v=8"></script>
+  <script type="module" src="./js/main.js?v=10"></script>
 </body>
 </html>

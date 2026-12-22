@@ -1,8 +1,15 @@
 import { library, save, normalize, parseYouTubeUrl, thumbnail, makeId, STORAGE_KEY, parseSavedLibrary } from './modules/library-store.js?v=7';
-import { configurePlayer, playId, toggle, stop } from './modules/player.js';
+import { configurePlayer, playId, toggle, stop } from './modules/player.js?v=10';
 import { icon } from './modules/icons.js';
-import { initResizableLayout } from './modules/resize-layout.js';
+import { initPlayerLayout } from './modules/player-layout.js?v=10';
 import { getGroups, childrenOf, sortedChildren, parentOf, ensureCollections, attachArtist, pruneEmptyCollections } from './modules/collections.js?v=8';
+import { readDeviceLibrary, saveDeviceLibrary } from './modules/durable-storage.js?v=9';
+
+const deviceLibrary = await readDeviceLibrary(parseSavedLibrary);
+if (deviceLibrary && (Number(deviceLibrary.savedAt) || 0) > (Number(library.savedAt) || 0)) {
+  for (const key of Object.keys(library)) delete library[key];
+  Object.assign(library, deviceLibrary);
+}
 
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
@@ -19,6 +26,7 @@ const groupQueries = new Map();
 let fetchVersion = 0;
 let toastTimer;
 let storageFailed = false;
+let saveAttempt = 0;
 const media = matchMedia('(prefers-color-scheme: light)');
 
 function toast(message) {
@@ -28,19 +36,36 @@ function toast(message) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { $('toast').hidden = true; }, 3000);
 }
-function persist() {
-  storageFailed = !save();
+async function persist() {
+  const attempt = ++saveAttempt;
+  $('device-status').textContent = 'Đang lưu trên trình duyệt…';
+  const saved = await saveDeviceLibrary(library, save);
+  if (attempt !== saveAttempt) return;
+  storageFailed = !saved;
+  $('device-status').textContent = saved ? 'Đã lưu trên trình duyệt' : 'Chưa lưu được';
   $('storage-warning').hidden = !storageFailed;
   if (storageFailed) toast('Không lưu được thư viện.');
 }
+$('check-storage').onclick = async () => {
+  try {
+    const persistence = navigator.storage?.persist ? await navigator.storage.persist() : false;
+    const saved = await persist();
+    const local = (() => { try { return parseSavedLibrary(localStorage.getItem(STORAGE_KEY)); } catch { return null; } })();
+    const device = await readDeviceLibrary(parseSavedLibrary);
+    const verified = [local, device].some(record => record && record.savedAt === library.savedAt);
+    toast(verified ? (persistence ? 'Đã kiểm tra lưu và cấp lưu trữ bền vững.' : 'Đã kiểm tra lưu trên trình duyệt.') : 'Chưa xác nhận được dữ liệu đã lưu. Hãy sao lưu.');
+  } catch { toast('Không kiểm tra được lưu trữ. Hãy sao lưu.'); }
+};
 function applyTheme() {
   const theme = library.theme || 'system';
   document.documentElement.dataset.theme = theme === 'system' ? (media.matches ? 'light' : 'dark') : theme;
-  $('theme').value = theme;
+  $('theme-label').textContent = ({ system:'Theo máy', dark:'Tối', light:'Sáng' })[theme] || 'Theo máy';
+  $('theme').setAttribute('aria-label', 'Giao diện hiện tại: ' + $('theme-label').textContent + '. Nhấn để đổi.');
 }
-media.addEventListener('change', applyTheme);
-$('theme').addEventListener('change', e => {
-  library.theme = e.target.value;
+if (media.addEventListener) media.addEventListener('change', applyTheme);
+else media.addListener(applyTheme);
+$('theme').addEventListener('click', () => {
+  library.theme = ({ system:'light', light:'dark', dark:'system' })[library.theme || 'system'] || 'system';
   applyTheme();
   persist();
 });
@@ -100,7 +125,7 @@ function navigate(next) {
   $('search').value = '';
   closeMenu();
   render();
-  window.scrollTo({ top:0, behavior:'smooth' });
+  $('content').scrollTo({ top:0, behavior:'smooth' });
 }
 function categoryNames(v) {
   return (v.categoryIds || []).map(id => categoryById(id)?.name).filter(Boolean);
@@ -227,12 +252,15 @@ $('dock-favorite').onclick = () => toggleFavorite(currentId);
 configurePlayer({
   state:updatePlay,
   ended:() => { if (library.autoNext) move(1, true); else updatePlay(false); },
+  blocked:() => { updatePlay(false); toast('Trình duyệt chặn tự phát. Hãy nhấn Play trên khung YouTube.'); },
   error:() => { updatePlay(false); toast('Không phát được video này. Hãy thử video khác hoặc mở trên YouTube.'); }
 });
 $('prev').onclick = () => move(-1);
 $('next').onclick = () => move(1);
-$('play').onclick = toggle;
-$('toggle-video').onclick = () => { $('video-panel').hidden = !$('video-panel').hidden; };
+$('play').onclick = () => { if (!toggle() && currentId) playId(currentId); };
+$('toggle-video').onclick = () => {
+  if (currentId) window.open('https://www.youtube.com/watch?v=' + encodeURIComponent(currentId), '_blank', 'noopener,noreferrer');
+};
 $('stop').onclick = () => { stop(); currentId = null; $('dock').hidden = true; updatePlay(false); render(); };
 $('auto-next').onchange = e => { library.autoNext = e.target.checked; persist(); };
 $('auto-next').checked = library.autoNext !== false;
@@ -520,5 +548,5 @@ const migratedCollections = ensureCollections(library);
 const prunedCollections = pruneEmptyCollections(library);
 if (migratedCollections || prunedCollections) persist();
 updateDockFavorite();
-initResizableLayout(library, persist);
+initPlayerLayout(library, persist);
 render();

@@ -22,14 +22,17 @@ Mở [MusicPlay](http://127.0.0.1:8765/). Dùng cùng địa chỉ và cổng đ
 - Chọn ảnh video để phát, dùng thanh phát để chuyển bài, tạm dừng hoặc bật/tắt tự chuyển.
 - Dùng biểu tượng trái tim để đánh dấu yêu thích. Mục **Nghe nhiều** xếp theo lượt chọn phát trên trình duyệt.
 - Nút ba chấm trên thẻ mở phần chỉnh sửa và xóa video.
-- Chọn giao diện theo máy, sáng hoặc tối ở thanh trên. Trên điện thoại, mở menu để duyệt các mục.
-- Kéo cạnh phải của menu để đổi chiều rộng. Khi mở trình phát, kéo cạnh phải video hoặc thanh nhỏ phía trên để đổi kích thước. Có thể dùng phím mũi tên khi tay kéo được chọn.
+- Nhấn nút giao diện để chuyển lần lượt theo máy, sáng và tối. Trên điện thoại, mở menu để duyệt các mục.
+- Kéo cạnh phải của menu để đổi chiều rộng. Kéo tay nắm bên trái thanh phát lên hoặc xuống để chuyển thanh lên đầu hoặc cuối vùng nội dung. Kéo nút ↘ để đổi kích thước thanh.
+- YouTube yêu cầu trình phát nhúng hiển thị khi phát bằng API. Có thể mở video trực tiếp trên YouTube bằng ảnh thu nhỏ trên thanh phát. Quảng cáo trong trình phát do YouTube quản lý.
 - **Tất cả video** là trang mặc định, hiển thị toàn bộ video đã lưu.
 - Menu bên trái có chức năng sao lưu và nhập tệp JSON. Khi nhập, video đã có được giữ nguyên.
 
 ## Lưu trữ và phát
 
-Thư viện lưu bằng localStorage trong trình duyệt hiện tại. Dùng cùng trình duyệt, giao thức, địa chỉ và cổng để mở lại thư viện. Các tab cùng địa chỉ nhận thay đổi đã lưu từ nhau. Dữ liệu không tự ghi vào repo hoặc đồng bộ giữa thiết bị và có thể mất khi xóa dữ liệu trình duyệt. Hãy dùng chức năng sao lưu nếu cần chuyển máy.
+Thư viện được lưu trong trình duyệt bằng localStorage và IndexedDB. Khi mở lại, ứng dụng ưu tiên bản có thời điểm lưu mới hơn. Các tab cùng địa chỉ nhận thay đổi localStorage từ nhau. Dùng nút **Kiểm tra lưu trữ** trong menu để kiểm tra dữ liệu đọc lại được và yêu cầu trình duyệt giữ dữ liệu lâu dài nếu được hỗ trợ.
+
+Hãy mở cùng địa chỉ GitHub Pages bằng cùng trình duyệt và hồ sơ. Trình duyệt tích hợp trong ứng dụng nhắn tin và chế độ riêng tư có thể không giữ dữ liệu sau khi đóng. Quyền lưu bền vững do trình duyệt quyết định. Dữ liệu có thể mất khi xóa dữ liệu trang web. Dùng **Sao lưu** để giữ tệp JSON và **Nhập sao lưu** để khôi phục. GitHub Pages không ghi dữ liệu người dùng vào repo và không đồng bộ giữa thiết bị.
 
 Trình phát dùng YouTube IFrame API và cần kết nối Internet. Một số video có thể không cho phép nhúng hoặc bị giới hạn theo khu vực. Thông tin tự động lấy từ YouTube oEmbed khi khả dụng. Video được phát từ YouTube, không tải về máy.
 
@@ -39,6 +42,7 @@ Trình phát dùng YouTube IFrame API và cần kết nối Internet. Một số
 - `css/app.css` chứa giao diện, theme và bố cục responsive.
 - `js/main.js` điều phối giao diện, tìm kiếm và thao tác thư viện.
 - `js/modules/library-store.js` quản lý lưu trữ và xử lý link.
+- `js/modules/durable-storage.js` lưu bản sao IndexedDB và đọc lại khi mở trang.
 - `js/modules/player.js` điều khiển YouTube Player.
 - `js/modules/resize-layout.js` xử lý kích thước menu và trình phát.
 - `js/modules/collections.js` quản lý nhóm và mục con, đồng thời chuyển dữ liệu cũ vào nhóm tương ứng.
