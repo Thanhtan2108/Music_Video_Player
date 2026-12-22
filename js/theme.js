@@ -21,6 +21,7 @@
   }
   function set(value) {
     if (!valid(value)) return;
+    if (value === mode) { render(); return; }
     mode = value;
     render();
     try { localStorage.setItem(key, mode); } catch (error) {}
@@ -30,9 +31,11 @@
   }
   window.MusicPlayTheme = { get: function () { return mode; }, set: set };
   render();
-  document.addEventListener('change', function (event) {
+  function handleSelection(event) {
     if (event.target && event.target.id === 'theme') set(event.target.value);
-  });
+  }
+  document.addEventListener('input', handleSelection, true);
+  document.addEventListener('change', handleSelection, true);
   document.addEventListener('DOMContentLoaded', render);
   if (media) {
     if (media.addEventListener) media.addEventListener('change', render);

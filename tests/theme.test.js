@@ -47,3 +47,12 @@ test('vẫn đổi giao diện khi trình duyệt không cho lưu', () => {
   state.select.value = 'light'; state.handlers.change({ target:state.select });
   assert.equal(state.root.theme, 'light');
 });
+
+test('nhận cả input và change mà không đổi lại chế độ', () => {
+  const state = setup();
+  state.select.value = 'light';
+  state.handlers.input({ target:state.select });
+  state.handlers.change({ target:state.select });
+  assert.equal(state.root.theme, 'light');
+  assert.equal(state.theme.get(), 'light');
+});
